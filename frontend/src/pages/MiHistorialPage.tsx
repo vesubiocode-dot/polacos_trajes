@@ -1,0 +1,86 @@
+import { useEffect, useState } from 'react'
+import { supabase } from '../lib/supabase'
+
+interface ItemDetalle {
+  parte_talles: { talle: string; partes: { nombre: string } }
+}
+
+interface RetiroPropio {
+  id: string
+  traje_id: string
+  fecha_retiro: string
+  trajes: { nombre: string; imagen_url: string | null }
+  retiro_items: ItemDetalle[]
+}
+
+export function MiHistorialPage() {
+  const [retiros, setRetiros] = useState<RetiroPropio[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    async function load() {
+      setLoading(true)
+      const { data } = await supabase
+        .from('retiros')
+        .select('id, traje_id, fecha_retiro, trajes(nombre, imagen_url), retiro_items(parte_talles(talle, partes(nombre)))')
+        .order('fecha_retiro', { ascending: true })
+
+      if (data) {
+        const vistos = new Set<string>()
+        const primerosPorTraje = (data as unknown as RetiroPropio[]).filter((r) => {
+          if (vistos.has(r.traje_id)) return false
+          vistos.add(r.traje_id)
+          return true
+        })
+        // se buscó en orden ascendente para quedarnos con el primer retiro de
+        // cada traje; para mostrar se invierte a más reciente primero
+        setRetiros(primerosPorTraje.reverse())
+      }
+      setLoading(false)
+    }
+    load()
+  }, [])
+
+  return (
+    <div>
+      <h1 className="mb-6 text-2xl font-semibold">Mi historial</h1>
+
+      {loading && <p className="text-brand-text-muted">Cargando…</p>}
+
+      <div className="space-y-3">
+        {retiros.map((r) => (
+          <div key={r.id} className="flex items-center gap-4 rounded-xl border border-brand-border bg-brand-surface p-4">
+            <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-brand-bg">
+              {r.trajes.imagen_url && (
+                <img src={r.trajes.imagen_url} alt={r.trajes.nombre} className="h-full w-full object-cover" />
+              )}
+            </div>
+
+            <div className="flex-1">
+              <p className="font-semibold">{r.trajes.nombre}</p>
+              <p className="text-sm text-brand-text-muted">
+                {r.retiro_items
+                  .map((item) => `${item.parte_talles.partes.nombre} - Talle: ${item.parte_talles.talle}`)
+                  .join(' · ')}
+              </p>
+              <p className="mt-1 text-xs text-brand-text-muted">{formatFechaHora(r.fecha_retiro)}</p>
+            </div>
+          </div>
+        ))}
+        {!loading && retiros.length === 0 && (
+          <p className="text-brand-text-muted">Todavía no retiraste ningún traje.</p>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function formatFechaHora(fechaIso: string) {
+  return new Date(fechaIso).toLocaleString('es-AR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
