@@ -11,9 +11,12 @@ export function TrajeFormPage() {
   const navigate = useNavigate()
 
   const [nombre, setNombre] = useState('')
-  const [imagenUrl, setImagenUrl] = useState<string | null>(null)
-  const [imagenPublicId, setImagenPublicId] = useState<string | null>(null)
-  const [uploading, setUploading] = useState(false)
+  const [imagenUrlFemenina, setImagenUrlFemenina] = useState<string | null>(null)
+  const [imagenPublicIdFemenina, setImagenPublicIdFemenina] = useState<string | null>(null)
+  const [imagenUrlMasculina, setImagenUrlMasculina] = useState<string | null>(null)
+  const [imagenPublicIdMasculina, setImagenPublicIdMasculina] = useState<string | null>(null)
+  const [uploadingFemenina, setUploadingFemenina] = useState(false)
+  const [uploadingMasculina, setUploadingMasculina] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -27,8 +30,10 @@ export function TrajeFormPage() {
     const { data: traje } = await supabase.from('trajes').select('*').eq('id', trajeId).single()
     if (traje) {
       setNombre(traje.nombre)
-      setImagenUrl(traje.imagen_url)
-      setImagenPublicId(traje.imagen_public_id)
+      setImagenUrlFemenina(traje.imagen_url_femenina)
+      setImagenPublicIdFemenina(traje.imagen_public_id_femenina)
+      setImagenUrlMasculina(traje.imagen_url_masculina)
+      setImagenPublicIdMasculina(traje.imagen_public_id_masculina)
     }
     const { data: parteRows } = await supabase
       .from('partes')
@@ -38,19 +43,35 @@ export function TrajeFormPage() {
     if (parteRows) setPartes(parteRows as ParteConTalles[])
   }
 
-  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handleFileChangeFemenina(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
-    setUploading(true)
+    setUploadingFemenina(true)
     setError(null)
     try {
       const { url, publicId } = await uploadImage(file, 'trajes')
-      setImagenUrl(url)
-      setImagenPublicId(publicId)
+      setImagenUrlFemenina(url)
+      setImagenPublicIdFemenina(publicId)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al subir la imagen')
     } finally {
-      setUploading(false)
+      setUploadingFemenina(false)
+    }
+  }
+
+  async function handleFileChangeMasculina(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setUploadingMasculina(true)
+    setError(null)
+    try {
+      const { url, publicId } = await uploadImage(file, 'trajes')
+      setImagenUrlMasculina(url)
+      setImagenPublicIdMasculina(publicId)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error al subir la imagen')
+    } finally {
+      setUploadingMasculina(false)
     }
   }
 
@@ -59,7 +80,13 @@ export function TrajeFormPage() {
     setSaving(true)
     setError(null)
 
-    const payload = { nombre, imagen_url: imagenUrl, imagen_public_id: imagenPublicId }
+    const payload = {
+      nombre,
+      imagen_url_femenina: imagenUrlFemenina,
+      imagen_public_id_femenina: imagenPublicIdFemenina,
+      imagen_url_masculina: imagenUrlMasculina,
+      imagen_public_id_masculina: imagenPublicIdMasculina,
+    }
 
     if (isNew) {
       const { data, error } = await supabase.from('trajes').insert(payload).select('id').single()
@@ -129,14 +156,41 @@ export function TrajeFormPage() {
       <h1 className="mb-6 text-2xl font-semibold">{isNew ? 'Nuevo traje' : 'Editar traje'}</h1>
 
       <form onSubmit={handleSubmit} className="rounded-2xl border border-brand-border bg-brand-surface p-6">
-        <div className="mb-4 flex items-center gap-4">
-          <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-brand-border bg-brand-bg">
-            {imagenUrl && <img src={imagenUrl} alt="Vista previa" className="h-full w-full object-cover" />}
+        <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="flex items-center gap-4">
+            <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-brand-border bg-brand-bg">
+              {imagenUrlFemenina && (
+                <img src={imagenUrlFemenina} alt="Vista previa femenina" className="h-full w-full object-cover" />
+              )}
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium text-brand-text-muted">Foto Femenina</label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleFileChangeFemenina}
+                disabled={uploadingFemenina}
+              />
+              {uploadingFemenina && <p className="text-sm text-brand-text-muted">Subiendo…</p>}
+            </div>
           </div>
-          <div>
-            <label className="mb-1 block text-sm font-medium text-brand-text-muted">Foto del traje</label>
-            <input type="file" accept="image/*" onChange={handleFileChange} disabled={uploading} />
-            {uploading && <p className="text-sm text-brand-text-muted">Subiendo…</p>}
+
+          <div className="flex items-center gap-4">
+            <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-brand-border bg-brand-bg">
+              {imagenUrlMasculina && (
+                <img src={imagenUrlMasculina} alt="Vista previa masculina" className="h-full w-full object-cover" />
+              )}
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium text-brand-text-muted">Foto Masculina</label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleFileChangeMasculina}
+                disabled={uploadingMasculina}
+              />
+              {uploadingMasculina && <p className="text-sm text-brand-text-muted">Subiendo…</p>}
+            </div>
           </div>
         </div>
 
@@ -152,7 +206,7 @@ export function TrajeFormPage() {
 
         <button
           type="submit"
-          disabled={saving || uploading}
+          disabled={saving || uploadingFemenina || uploadingMasculina}
           className="rounded-lg bg-brand-primary px-4 py-2 font-medium text-brand-primary-contrast hover:bg-brand-primary-hover disabled:opacity-60"
         >
           {saving ? 'Guardando…' : 'Guardar traje'}

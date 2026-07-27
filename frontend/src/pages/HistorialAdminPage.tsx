@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ConfirmModal } from '../components/ConfirmModal'
+import { fotoPorGenero } from '../lib/foto'
 import { formatFechaHora, nombreSinDominio, sincronizarConGoogleSheets } from '../lib/sheets'
 import { supabase } from '../lib/supabase'
 import type { EstadoRetiro, Genero } from '../types'
@@ -14,7 +15,7 @@ interface RetiroHistorial {
   id: string
   fecha_retiro: string
   estado: EstadoRetiro
-  trajes: { nombre: string; imagen_url: string | null }
+  trajes: { nombre: string; imagen_url_femenina: string | null; imagen_url_masculina: string | null }
   eventos: { nombre: string }
   perfiles: { nombre: string }
   retiro_items: ItemDetalle[]
@@ -45,7 +46,7 @@ export function HistorialAdminPage() {
     const { data } = await supabase
       .from('retiros')
       .select(
-        'id, fecha_retiro, estado, trajes(nombre, imagen_url), eventos(nombre), perfiles(nombre), retiro_items(parte_talles(talle, partes(nombre, genero)))',
+        'id, fecha_retiro, estado, trajes(nombre, imagen_url_femenina, imagen_url_masculina), eventos(nombre), perfiles(nombre), retiro_items(parte_talles(talle, partes(nombre, genero)))',
       )
       .order('fecha_retiro', { ascending: false })
     if (data) setRetiros(data as unknown as RetiroHistorial[])
@@ -206,7 +207,12 @@ export function HistorialAdminPage() {
       {loading && <p className="text-brand-text-muted">Cargando…</p>}
 
       <div className="space-y-3">
-        {lista.map((r) => (
+        {lista.map((r) => {
+          const foto = fotoPorGenero(
+            { imagen_url_femenina: r.trajes.imagen_url_femenina, imagen_url_masculina: r.trajes.imagen_url_masculina },
+            generoDe(r) ?? 'mujer',
+          )
+          return (
           <div
             key={r.id}
             className={`flex items-center gap-4 rounded-xl border border-brand-border bg-brand-surface p-4 ${
@@ -214,9 +220,7 @@ export function HistorialAdminPage() {
             }`}
           >
             <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-brand-bg">
-              {r.trajes.imagen_url && (
-                <img src={r.trajes.imagen_url} alt={r.trajes.nombre} className="h-full w-full object-cover" />
-              )}
+              {foto && <img src={foto} alt={r.trajes.nombre} className="h-full w-full object-cover" />}
             </div>
 
             <div className="flex-1">
@@ -260,7 +264,8 @@ export function HistorialAdminPage() {
               </button>
             )}
           </div>
-        ))}
+          )
+        })}
         {!loading && lista.length === 0 && (
           <p className="text-brand-text-muted">
             {tab === 'historial' ? 'Todavía no hay retiros registrados.' : 'Todavía no hay devoluciones registradas.'}

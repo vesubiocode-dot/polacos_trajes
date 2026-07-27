@@ -12,8 +12,10 @@ export type Genero = 'hombre' | 'mujer'
 export interface Traje {
   id: string
   nombre: string
-  imagen_url: string | null
-  imagen_public_id: string | null
+  imagen_url_femenina: string | null
+  imagen_public_id_femenina: string | null
+  imagen_url_masculina: string | null
+  imagen_public_id_masculina: string | null
   created_at: string
 }
 

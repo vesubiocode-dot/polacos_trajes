@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useGenero } from '../context/GeneroContext'
+import { fotoPorGenero } from '../lib/foto'
 import { supabase } from '../lib/supabase'
 import { formatFechaHora, nombreSinDominio, sincronizarConGoogleSheets } from '../lib/sheets'
 import type { Evento, TrajeConPartes } from '../types'
@@ -131,8 +132,8 @@ export function RetirarDetallePage() {
     <div className="mx-auto max-w-2xl">
       <div className="mb-6 flex items-center gap-4">
         <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-brand-border bg-brand-surface">
-          {traje.imagen_url && (
-            <img src={traje.imagen_url} alt={traje.nombre} className="h-full w-full object-cover" />
+          {fotoPorGenero(traje, genero) && (
+            <img src={fotoPorGenero(traje, genero)!} alt={traje.nombre} className="h-full w-full object-cover" />
           )}
         </div>
         <h1 className="text-2xl font-semibold">{traje.nombre}</h1>

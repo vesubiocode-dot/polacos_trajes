@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react'
+import { fotoPorGenero } from '../lib/foto'
 import { supabase } from '../lib/supabase'
+import type { Genero } from '../types'
 
 interface ItemDetalle {
-  parte_talles: { talle: string; partes: { nombre: string } }
+  parte_talles: { talle: string; partes: { nombre: string; genero: Genero } }
 }
 
 interface RetiroPropio {
   id: string
   traje_id: string
   fecha_retiro: string
-  trajes: { nombre: string; imagen_url: string | null }
+  trajes: { nombre: string; imagen_url_femenina: string | null; imagen_url_masculina: string | null }
   retiro_items: ItemDetalle[]
 }
 
@@ -22,7 +24,9 @@ export function MiHistorialPage() {
       setLoading(true)
       const { data } = await supabase
         .from('retiros')
-        .select('id, traje_id, fecha_retiro, trajes(nombre, imagen_url), retiro_items(parte_talles(talle, partes(nombre)))')
+        .select(
+          'id, traje_id, fecha_retiro, trajes(nombre, imagen_url_femenina, imagen_url_masculina), retiro_items(parte_talles(talle, partes(nombre, genero)))',
+        )
         .order('fecha_retiro', { ascending: true })
 
       if (data) {
@@ -48,25 +52,30 @@ export function MiHistorialPage() {
       {loading && <p className="text-brand-text-muted">Cargando…</p>}
 
       <div className="space-y-3">
-        {retiros.map((r) => (
-          <div key={r.id} className="flex items-center gap-4 rounded-xl border border-brand-border bg-brand-surface p-4">
-            <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-brand-bg">
-              {r.trajes.imagen_url && (
-                <img src={r.trajes.imagen_url} alt={r.trajes.nombre} className="h-full w-full object-cover" />
-              )}
-            </div>
+        {retiros.map((r) => {
+          const genero = r.retiro_items[0]?.parte_talles.partes.genero ?? 'mujer'
+          const foto = fotoPorGenero(
+            { imagen_url_femenina: r.trajes.imagen_url_femenina, imagen_url_masculina: r.trajes.imagen_url_masculina },
+            genero,
+          )
+          return (
+            <div key={r.id} className="flex items-center gap-4 rounded-xl border border-brand-border bg-brand-surface p-4">
+              <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-brand-bg">
+                {foto && <img src={foto} alt={r.trajes.nombre} className="h-full w-full object-cover" />}
+              </div>
 
-            <div className="flex-1">
-              <p className="font-semibold">{r.trajes.nombre}</p>
-              <p className="text-sm text-brand-text-muted">
-                {r.retiro_items
-                  .map((item) => `${item.parte_talles.partes.nombre} - Talle: ${item.parte_talles.talle}`)
-                  .join(' · ')}
-              </p>
-              <p className="mt-1 text-xs text-brand-text-muted">{formatFechaHora(r.fecha_retiro)}</p>
+              <div className="flex-1">
+                <p className="font-semibold">{r.trajes.nombre}</p>
+                <p className="text-sm text-brand-text-muted">
+                  {r.retiro_items
+                    .map((item) => `${item.parte_talles.partes.nombre} - Talle: ${item.parte_talles.talle}`)
+                    .join(' · ')}
+                </p>
+                <p className="mt-1 text-xs text-brand-text-muted">{formatFechaHora(r.fecha_retiro)}</p>
+              </div>
             </div>
-          </div>
-        ))}
+          )
+        })}
         {!loading && retiros.length === 0 && (
           <p className="text-brand-text-muted">Todavía no retiraste ningún traje.</p>
         )}

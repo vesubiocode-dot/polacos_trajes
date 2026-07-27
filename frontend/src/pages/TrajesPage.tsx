@@ -48,10 +48,29 @@ export function TrajesPage() {
               to={`/trajes/${traje.id}`}
               className="overflow-hidden rounded-2xl border border-brand-border bg-brand-surface transition hover:border-brand-primary"
             >
-              <div className="aspect-square w-full bg-brand-bg">
-                {traje.imagen_url && (
-                  <img src={traje.imagen_url} alt={traje.nombre} className="h-full w-full object-cover" />
-                )}
+              <div className="grid grid-cols-2 gap-px bg-brand-border">
+                <div className="aspect-square bg-brand-bg">
+                  {traje.imagen_url_femenina && (
+                    <img
+                      src={traje.imagen_url_femenina}
+                      alt={`${traje.nombre} (femenino)`}
+                      className="h-full w-full object-cover"
+                    />
+                  )}
+                </div>
+                <div className="aspect-square bg-brand-bg">
+                  {traje.imagen_url_masculina && (
+                    <img
+                      src={traje.imagen_url_masculina}
+                      alt={`${traje.nombre} (masculino)`}
+                      className="h-full w-full object-cover"
+                    />
+                  )}
+                </div>
+              </div>
+              <div className="grid grid-cols-2 text-center text-xs text-brand-text-muted">
+                <span className="py-1">Femenino</span>
+                <span className="py-1">Masculino</span>
               </div>
               <div className="p-4">
                 <p className="font-semibold">{traje.nombre}</p>
