@@ -16,6 +16,8 @@ export interface Traje {
   imagen_public_id_femenina: string | null
   imagen_url_masculina: string | null
   imagen_public_id_masculina: string | null
+  imagen_url_pareja: string | null
+  imagen_public_id_pareja: string | null
   created_at: string
 }
 

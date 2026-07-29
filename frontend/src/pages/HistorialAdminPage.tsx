@@ -15,7 +15,12 @@ interface RetiroHistorial {
   id: string
   fecha_retiro: string
   estado: EstadoRetiro
-  trajes: { nombre: string; imagen_url_femenina: string | null; imagen_url_masculina: string | null }
+  trajes: {
+    nombre: string
+    imagen_url_femenina: string | null
+    imagen_url_masculina: string | null
+    imagen_url_pareja: string | null
+  }
   eventos: { nombre: string }
   perfiles: { nombre: string }
   retiro_items: ItemDetalle[]
@@ -46,7 +51,7 @@ export function HistorialAdminPage() {
     const { data } = await supabase
       .from('retiros')
       .select(
-        'id, fecha_retiro, estado, trajes(nombre, imagen_url_femenina, imagen_url_masculina), eventos(nombre), perfiles(nombre), retiro_items(parte_talles(talle, partes(nombre, genero)))',
+        'id, fecha_retiro, estado, trajes(nombre, imagen_url_femenina, imagen_url_masculina, imagen_url_pareja), eventos(nombre), perfiles(nombre), retiro_items(parte_talles(talle, partes(nombre, genero)))',
       )
       .order('fecha_retiro', { ascending: false })
     if (data) setRetiros(data as unknown as RetiroHistorial[])
@@ -209,7 +214,11 @@ export function HistorialAdminPage() {
       <div className="space-y-3">
         {lista.map((r) => {
           const foto = fotoPorGenero(
-            { imagen_url_femenina: r.trajes.imagen_url_femenina, imagen_url_masculina: r.trajes.imagen_url_masculina },
+            {
+              imagen_url_femenina: r.trajes.imagen_url_femenina,
+              imagen_url_masculina: r.trajes.imagen_url_masculina,
+              imagen_url_pareja: r.trajes.imagen_url_pareja,
+            },
             generoDe(r) ?? 'mujer',
           )
           return (

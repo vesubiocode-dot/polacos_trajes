@@ -11,7 +11,12 @@ interface RetiroPropio {
   id: string
   traje_id: string
   fecha_retiro: string
-  trajes: { nombre: string; imagen_url_femenina: string | null; imagen_url_masculina: string | null }
+  trajes: {
+    nombre: string
+    imagen_url_femenina: string | null
+    imagen_url_masculina: string | null
+    imagen_url_pareja: string | null
+  }
   retiro_items: ItemDetalle[]
 }
 
@@ -25,7 +30,7 @@ export function MiHistorialPage() {
       const { data } = await supabase
         .from('retiros')
         .select(
-          'id, traje_id, fecha_retiro, trajes(nombre, imagen_url_femenina, imagen_url_masculina), retiro_items(parte_talles(talle, partes(nombre, genero)))',
+          'id, traje_id, fecha_retiro, trajes(nombre, imagen_url_femenina, imagen_url_masculina, imagen_url_pareja), retiro_items(parte_talles(talle, partes(nombre, genero)))',
         )
         .order('fecha_retiro', { ascending: true })
 
@@ -55,7 +60,11 @@ export function MiHistorialPage() {
         {retiros.map((r) => {
           const genero = r.retiro_items[0]?.parte_talles.partes.genero ?? 'mujer'
           const foto = fotoPorGenero(
-            { imagen_url_femenina: r.trajes.imagen_url_femenina, imagen_url_masculina: r.trajes.imagen_url_masculina },
+            {
+              imagen_url_femenina: r.trajes.imagen_url_femenina,
+              imagen_url_masculina: r.trajes.imagen_url_masculina,
+              imagen_url_pareja: r.trajes.imagen_url_pareja,
+            },
             genero,
           )
           return (

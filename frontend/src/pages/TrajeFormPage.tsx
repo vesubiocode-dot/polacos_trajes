@@ -15,8 +15,11 @@ export function TrajeFormPage() {
   const [imagenPublicIdFemenina, setImagenPublicIdFemenina] = useState<string | null>(null)
   const [imagenUrlMasculina, setImagenUrlMasculina] = useState<string | null>(null)
   const [imagenPublicIdMasculina, setImagenPublicIdMasculina] = useState<string | null>(null)
+  const [imagenUrlPareja, setImagenUrlPareja] = useState<string | null>(null)
+  const [imagenPublicIdPareja, setImagenPublicIdPareja] = useState<string | null>(null)
   const [uploadingFemenina, setUploadingFemenina] = useState(false)
   const [uploadingMasculina, setUploadingMasculina] = useState(false)
+  const [uploadingPareja, setUploadingPareja] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -34,6 +37,8 @@ export function TrajeFormPage() {
       setImagenPublicIdFemenina(traje.imagen_public_id_femenina)
       setImagenUrlMasculina(traje.imagen_url_masculina)
       setImagenPublicIdMasculina(traje.imagen_public_id_masculina)
+      setImagenUrlPareja(traje.imagen_url_pareja)
+      setImagenPublicIdPareja(traje.imagen_public_id_pareja)
     }
     const { data: parteRows } = await supabase
       .from('partes')
@@ -75,6 +80,22 @@ export function TrajeFormPage() {
     }
   }
 
+  async function handleFileChangePareja(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setUploadingPareja(true)
+    setError(null)
+    try {
+      const { url, publicId } = await uploadImage(file, 'trajes')
+      setImagenUrlPareja(url)
+      setImagenPublicIdPareja(publicId)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error al subir la imagen')
+    } finally {
+      setUploadingPareja(false)
+    }
+  }
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setSaving(true)
@@ -86,6 +107,8 @@ export function TrajeFormPage() {
       imagen_public_id_femenina: imagenPublicIdFemenina,
       imagen_url_masculina: imagenUrlMasculina,
       imagen_public_id_masculina: imagenPublicIdMasculina,
+      imagen_url_pareja: imagenUrlPareja,
+      imagen_public_id_pareja: imagenPublicIdPareja,
     }
 
     if (isNew) {
@@ -156,7 +179,7 @@ export function TrajeFormPage() {
       <h1 className="mb-6 text-2xl font-semibold">{isNew ? 'Nuevo traje' : 'Editar traje'}</h1>
 
       <form onSubmit={handleSubmit} className="rounded-2xl border border-brand-border bg-brand-surface p-6">
-        <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="flex items-center gap-4">
             <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-brand-border bg-brand-bg">
               {imagenUrlFemenina && (
@@ -192,6 +215,19 @@ export function TrajeFormPage() {
               {uploadingMasculina && <p className="text-sm text-brand-text-muted">Subiendo…</p>}
             </div>
           </div>
+
+          <div className="flex items-center gap-4">
+            <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-brand-border bg-brand-bg">
+              {imagenUrlPareja && (
+                <img src={imagenUrlPareja} alt="Vista previa en pareja" className="h-full w-full object-cover" />
+              )}
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium text-brand-text-muted">Foto en Pareja / Conjunto</label>
+              <input type="file" accept="image/*" onChange={handleFileChangePareja} disabled={uploadingPareja} />
+              {uploadingPareja && <p className="text-sm text-brand-text-muted">Subiendo…</p>}
+            </div>
+          </div>
         </div>
 
         <label className="mb-1 block text-sm font-medium text-brand-text-muted">Nombre / Título</label>
@@ -206,7 +242,7 @@ export function TrajeFormPage() {
 
         <button
           type="submit"
-          disabled={saving || uploadingFemenina || uploadingMasculina}
+          disabled={saving || uploadingFemenina || uploadingMasculina || uploadingPareja}
           className="rounded-lg bg-brand-primary px-4 py-2 font-medium text-brand-primary-contrast hover:bg-brand-primary-hover disabled:opacity-60"
         >
           {saving ? 'Guardando…' : 'Guardar traje'}

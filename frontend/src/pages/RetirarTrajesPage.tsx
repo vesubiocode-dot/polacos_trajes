@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useGenero } from '../context/GeneroContext'
-import { fotoPorGenero } from '../lib/foto'
+import { fotoCatalogo } from '../lib/foto'
 import { supabase } from '../lib/supabase'
 import type { TrajeConPartes } from '../types'
 
@@ -108,8 +108,8 @@ export function RetirarTrajesPage() {
               className="overflow-hidden rounded-2xl border border-brand-border bg-brand-surface transition hover:border-brand-primary"
             >
               <div className="aspect-square w-full bg-brand-bg">
-                {fotoPorGenero(traje, genero) && (
-                  <img src={fotoPorGenero(traje, genero)!} alt={traje.nombre} className="h-full w-full object-cover" />
+                {fotoCatalogo(traje, genero) && (
+                  <img src={fotoCatalogo(traje, genero)!} alt={traje.nombre} className="h-full w-full object-cover" />
                 )}
               </div>
               <div className="p-4">
