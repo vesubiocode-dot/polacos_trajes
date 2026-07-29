@@ -179,55 +179,25 @@ export function TrajeFormPage() {
       <h1 className="mb-6 text-2xl font-semibold">{isNew ? 'Nuevo traje' : 'Editar traje'}</h1>
 
       <form onSubmit={handleSubmit} className="rounded-2xl border border-brand-border bg-brand-surface p-6">
-        <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="flex items-center gap-4">
-            <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-brand-border bg-brand-bg">
-              {imagenUrlFemenina && (
-                <img src={imagenUrlFemenina} alt="Vista previa femenina" className="h-full w-full object-cover" />
-              )}
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-brand-text-muted">Foto Femenina</label>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleFileChangeFemenina}
-                disabled={uploadingFemenina}
-              />
-              {uploadingFemenina && <p className="text-sm text-brand-text-muted">Subiendo…</p>}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-brand-border bg-brand-bg">
-              {imagenUrlMasculina && (
-                <img src={imagenUrlMasculina} alt="Vista previa masculina" className="h-full w-full object-cover" />
-              )}
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-brand-text-muted">Foto Masculina</label>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleFileChangeMasculina}
-                disabled={uploadingMasculina}
-              />
-              {uploadingMasculina && <p className="text-sm text-brand-text-muted">Subiendo…</p>}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-brand-border bg-brand-bg">
-              {imagenUrlPareja && (
-                <img src={imagenUrlPareja} alt="Vista previa en pareja" className="h-full w-full object-cover" />
-              )}
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-brand-text-muted">Foto en Pareja / Conjunto</label>
-              <input type="file" accept="image/*" onChange={handleFileChangePareja} disabled={uploadingPareja} />
-              {uploadingPareja && <p className="text-sm text-brand-text-muted">Subiendo…</p>}
-            </div>
-          </div>
+        <div className="mb-4 grid grid-cols-1 gap-6 sm:grid-cols-3">
+          <CampoFoto
+            titulo="Femenina"
+            imagenUrl={imagenUrlFemenina}
+            uploading={uploadingFemenina}
+            onFileChange={handleFileChangeFemenina}
+          />
+          <CampoFoto
+            titulo="Masculina"
+            imagenUrl={imagenUrlMasculina}
+            uploading={uploadingMasculina}
+            onFileChange={handleFileChangeMasculina}
+          />
+          <CampoFoto
+            titulo="En pareja"
+            imagenUrl={imagenUrlPareja}
+            uploading={uploadingPareja}
+            onFileChange={handleFileChangePareja}
+          />
         </div>
 
         <label className="mb-1 block text-sm font-medium text-brand-text-muted">Nombre / Título</label>
@@ -344,6 +314,28 @@ function SeccionGenero({
           + Agregar parte
         </button>
       </div>
+    </div>
+  )
+}
+
+interface CampoFotoProps {
+  titulo: string
+  imagenUrl: string | null
+  uploading: boolean
+  onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void
+}
+
+function CampoFoto({ titulo, imagenUrl, uploading, onFileChange }: CampoFotoProps) {
+  return (
+    <div className="flex flex-col items-center gap-2 text-center">
+      <p className="text-sm font-medium text-brand-text-muted">{titulo}</p>
+      <div className="h-28 w-28 overflow-hidden rounded-xl border border-brand-border bg-brand-bg">
+        {imagenUrl && <img src={imagenUrl} alt={`Vista previa ${titulo}`} className="h-full w-full object-cover" />}
+      </div>
+      <label className="cursor-pointer rounded-lg border border-brand-border px-4 py-1.5 text-sm font-medium hover:border-brand-primary">
+        {uploading ? 'Subiendo…' : 'Agregar'}
+        <input type="file" accept="image/*" onChange={onFileChange} disabled={uploading} className="hidden" />
+      </label>
     </div>
   )
 }
