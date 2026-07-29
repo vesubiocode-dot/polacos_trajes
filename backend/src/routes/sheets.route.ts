@@ -29,7 +29,7 @@ sheetsRouter.post('/append', async (req, res) => {
   try {
     await sheetsClient.spreadsheets.values.append({
       spreadsheetId: env.google.spreadsheetId,
-      range: `${env.google.sheetName}!A:G`,
+      range: `'${env.google.sheetName.replace(/'/g, "''")}'!A:G`,
       valueInputOption: 'USER_ENTERED',
       requestBody: {
         values: [
