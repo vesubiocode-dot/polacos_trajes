@@ -73,7 +73,7 @@ export function MiHistorialPage() {
                 {foto && <img src={foto} alt={r.trajes.nombre} className="h-full w-full object-cover" />}
               </div>
 
-              <div className="flex-1">
+              <div className="min-w-0 flex-1">
                 <p className="font-semibold">{r.trajes.nombre}</p>
                 <p className="text-sm text-brand-text-muted">
                   {r.retiro_items

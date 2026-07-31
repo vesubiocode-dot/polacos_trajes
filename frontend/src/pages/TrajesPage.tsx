@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ConfirmModal } from '../components/ConfirmModal'
+import { deleteImages } from '../lib/cloudinary'
 import { supabase } from '../lib/supabase'
 import type { TrajeConPartes } from '../types'
 
 export function TrajesPage() {
   const [trajes, setTrajes] = useState<TrajeConPartes[]>([])
   const [loading, setLoading] = useState(true)
+  const [trajeAEliminar, setTrajeAEliminar] = useState<TrajeConPartes | null>(null)
+  const [eliminando, setEliminando] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     loadTrajes()
@@ -22,6 +27,34 @@ export function TrajesPage() {
     setLoading(false)
   }
 
+  async function handleEliminar() {
+    if (!trajeAEliminar) return
+    setEliminando(true)
+    setError(null)
+
+    const { error } = await supabase.from('trajes').delete().eq('id', trajeAEliminar.id)
+
+    setEliminando(false)
+    if (error) {
+      setTrajeAEliminar(null)
+      if (error.code === '23503') {
+        return setError('No se puede eliminar: este traje tiene retiros registrados en el historial.')
+      }
+      return setError(error.message)
+    }
+
+    deleteImages(
+      [
+        trajeAEliminar.imagen_public_id_femenina,
+        trajeAEliminar.imagen_public_id_masculina,
+        trajeAEliminar.imagen_public_id_pareja,
+      ].filter((id): id is string => Boolean(id)),
+    )
+
+    setTrajes((prev) => prev.filter((t) => t.id !== trajeAEliminar.id))
+    setTrajeAEliminar(null)
+  }
+
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
@@ -34,6 +67,7 @@ export function TrajesPage() {
         </Link>
       </div>
 
+      {error && <p className="mb-4 text-sm text-brand-primary">{error}</p>}
       {loading && <p className="text-brand-text-muted">Cargando…</p>}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -46,8 +80,21 @@ export function TrajesPage() {
             <Link
               key={traje.id}
               to={`/trajes/${traje.id}`}
-              className="overflow-hidden rounded-2xl border border-brand-border bg-brand-surface transition hover:border-brand-primary"
+              className="relative overflow-hidden rounded-2xl border border-brand-border bg-brand-surface transition hover:border-brand-primary"
             >
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  setTrajeAEliminar(traje)
+                }}
+                aria-label="Eliminar traje"
+                className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-brand-bg text-brand-primary shadow hover:bg-brand-primary hover:text-brand-primary-contrast"
+              >
+                🗑
+              </button>
+
               <div className="grid grid-cols-3 gap-px bg-brand-border">
                 <div className="aspect-square bg-brand-bg">
                   {traje.imagen_url_femenina && (
@@ -96,6 +143,15 @@ export function TrajesPage() {
 
       {!loading && trajes.length === 0 && (
         <p className="text-brand-text-muted">Todavía no hay trajes cargados.</p>
+      )}
+
+      {trajeAEliminar && (
+        <ConfirmModal
+          pregunta={`¿Estás seguro de que deseas eliminar "${trajeAEliminar.nombre}"? Esta acción no se puede deshacer.`}
+          onConfirm={handleEliminar}
+          onCancel={() => setTrajeAEliminar(null)}
+          confirmando={eliminando}
+        />
       )}
     </div>
   )

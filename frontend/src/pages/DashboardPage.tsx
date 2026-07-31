@@ -65,7 +65,7 @@ export function DashboardPage() {
         <StatCard label="Unidades disponibles" value={stats?.totalStockDisponible} />
       </div>
 
-      <div className="mt-8 flex gap-4">
+      <div className="mt-8 flex flex-wrap gap-4">
         <Link
           to="/trajes"
           className="rounded-lg bg-brand-primary px-4 py-2 font-medium text-brand-primary-contrast hover:bg-brand-primary-hover"

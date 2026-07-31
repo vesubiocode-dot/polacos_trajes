@@ -136,7 +136,7 @@ export function RetirarDetallePage() {
             <img src={fotoPorGenero(traje, genero)!} alt={traje.nombre} className="h-full w-full object-cover" />
           )}
         </div>
-        <h1 className="text-2xl font-semibold">{traje.nombre}</h1>
+        <h1 className="min-w-0 text-2xl font-semibold">{traje.nombre}</h1>
       </div>
 
       <div className="mb-6 rounded-2xl border border-brand-border bg-brand-surface p-6">

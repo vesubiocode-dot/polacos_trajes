@@ -124,9 +124,9 @@ export function HistorialAdminPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-semibold">{tab === 'historial' ? 'Historial de retiros' : 'Devoluciones'}</h1>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <button
             type="button"
             onClick={handleVerBitacora}
@@ -224,25 +224,27 @@ export function HistorialAdminPage() {
           return (
           <div
             key={r.id}
-            className={`flex items-center gap-4 rounded-xl border border-brand-border bg-brand-surface p-4 ${
+            className={`flex flex-col gap-3 rounded-xl border border-brand-border bg-brand-surface p-4 sm:flex-row sm:items-center sm:gap-4 ${
               tab === 'devoluciones' ? 'opacity-50' : ''
             }`}
           >
-            <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-brand-bg">
-              {foto && <img src={foto} alt={r.trajes.nombre} className="h-full w-full object-cover" />}
+            <div className="flex items-center gap-4">
+              <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-brand-bg">
+                {foto && <img src={foto} alt={r.trajes.nombre} className="h-full w-full object-cover" />}
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">{r.trajes.nombre}</p>
+                <p className="text-sm text-brand-text-muted">
+                  {r.retiro_items
+                    .map((item) => `${item.parte_talles.partes.nombre} - Talle: ${item.parte_talles.talle}`)
+                    .join(' · ')}
+                </p>
+                <p className="mt-1 text-xs text-brand-text-muted">{formatFechaHora(r.fecha_retiro)}</p>
+              </div>
             </div>
 
-            <div className="flex-1">
-              <p className="font-semibold">{r.trajes.nombre}</p>
-              <p className="text-sm text-brand-text-muted">
-                {r.retiro_items
-                  .map((item) => `${item.parte_talles.partes.nombre} - Talle: ${item.parte_talles.talle}`)
-                  .join(' · ')}
-              </p>
-              <p className="mt-1 text-xs text-brand-text-muted">{formatFechaHora(r.fecha_retiro)}</p>
-            </div>
-
-            <div className="flex flex-col items-end gap-1">
+            <div className="flex flex-1 flex-wrap items-center gap-2 sm:flex-col sm:items-end sm:gap-1">
               <span className="rounded-full bg-brand-bg px-3 py-1 text-sm text-brand-text-muted">
                 {nombreSinDominio(r.perfiles.nombre)}
               </span>
@@ -256,7 +258,7 @@ export function HistorialAdminPage() {
                 type="button"
                 onClick={() => setRetiroAConfirmar(r)}
                 aria-label="Marcar como devuelto"
-                className="ml-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-brand-primary hover:bg-brand-bg"
+                className="self-end flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-brand-primary hover:bg-brand-bg sm:ml-2 sm:self-auto"
               >
                 ✕
               </button>
@@ -267,7 +269,7 @@ export function HistorialAdminPage() {
                 type="button"
                 onClick={() => setRetiroAEliminar(r)}
                 aria-label="Eliminar definitivamente"
-                className="ml-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-brand-primary hover:bg-brand-bg"
+                className="self-end flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-brand-primary hover:bg-brand-bg sm:ml-2 sm:self-auto"
               >
                 ✕
               </button>

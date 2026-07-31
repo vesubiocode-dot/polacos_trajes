@@ -41,7 +41,7 @@ export function ParteEditor({
 
       <div className="mb-3 space-y-2">
         {parte.talles.map((t) => (
-          <div key={t.id} className="flex items-center gap-3 rounded-lg border border-brand-border p-2">
+          <div key={t.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-brand-border p-2">
             <span className="w-16 font-medium">{t.talle}</span>
             <input
               type="number"
@@ -63,7 +63,7 @@ export function ParteEditor({
         {parte.talles.length === 0 && <p className="text-sm text-brand-text-muted">Sin talles cargados.</p>}
       </div>
 
-      <div className="flex items-end gap-3">
+      <div className="flex flex-wrap items-end gap-3">
         <div>
           <label className="mb-1 block text-sm font-medium text-brand-text-muted">Talle</label>
           <input

@@ -1,3 +1,5 @@
+import { authHeaders } from './supabase'
+
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL
 const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME
 
@@ -9,9 +11,25 @@ interface SignatureResponse {
 }
 
 async function getUploadSignature(folder: string): Promise<SignatureResponse> {
-  const res = await fetch(`${apiBaseUrl}/api/uploads/signature?folder=${encodeURIComponent(folder)}`)
+  const res = await fetch(`${apiBaseUrl}/api/uploads/signature?folder=${encodeURIComponent(folder)}`, {
+    headers: await authHeaders(),
+  })
   if (!res.ok) throw new Error('No se pudo obtener la firma de subida del backend')
   return res.json()
+}
+
+/** Best-effort: borra imágenes de Cloudinary por su public_id (usado al eliminar un traje). */
+export async function deleteImages(publicIds: string[]) {
+  if (publicIds.length === 0) return
+  try {
+    await fetch(`${apiBaseUrl}/api/uploads/delete`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
+      body: JSON.stringify({ publicIds }),
+    })
+  } catch (err) {
+    console.error('No se pudieron borrar las imágenes de Cloudinary:', err)
+  }
 }
 
 /** Sube una imagen a Cloudinary usando una firma generada por el backend (mantiene el API secret fuera del cliente). */

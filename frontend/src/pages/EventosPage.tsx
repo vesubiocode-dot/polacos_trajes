@@ -120,7 +120,7 @@ export function EventosPage() {
             key={evento.id}
             className="flex flex-wrap items-center gap-3 rounded-lg border border-brand-border bg-brand-surface p-4"
           >
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               <p className="font-medium">{evento.nombre}</p>
               <p className="text-sm text-brand-text-muted">
                 {evento.fecha ? formatFecha(evento.fecha) : 'Sin fecha'}

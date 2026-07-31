@@ -8,6 +8,10 @@ function required(name: string): string {
 
 export const env = {
   port: Number(process.env.PORT ?? 4000),
+  supabase: {
+    url: required('SUPABASE_URL'),
+    anonKey: required('SUPABASE_ANON_KEY'),
+  },
   cloudinary: {
     cloudName: required('CLOUDINARY_CLOUD_NAME'),
     apiKey: required('CLOUDINARY_API_KEY'),

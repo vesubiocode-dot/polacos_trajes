@@ -1,3 +1,5 @@
+import { authHeaders } from './supabase'
+
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL
 
 interface SincronizarPayload {
@@ -31,7 +33,7 @@ export async function sincronizarConGoogleSheets(payload: SincronizarPayload) {
   try {
     await fetch(`${apiBaseUrl}/api/sheets/append`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
       body: JSON.stringify(payload),
     })
   } catch (err) {

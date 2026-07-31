@@ -296,7 +296,7 @@ function SeccionGenero({
         )}
       </div>
 
-      <div className="flex items-end gap-3">
+      <div className="flex flex-wrap items-end gap-3">
         <div>
           <label className="mb-1 block text-sm font-medium text-brand-text-muted">Nueva parte</label>
           <input
